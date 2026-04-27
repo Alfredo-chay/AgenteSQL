@@ -1,7 +1,8 @@
+import os
+
 from langchain_openai import OpenAIEmbeddings
 from langchain_postgres import PGVector
 from langchain.agents import create_agent
-from langchain.agents.middleware import dynamic_prompt, ModelRequest
 from langchain.chat_models import init_chat_model
 from langchain.tools import tool
 
@@ -9,6 +10,11 @@ from dotenv import load_dotenv
 
 # load environment variables from .env file
 load_dotenv()
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg://postgres:postgres@localhost:5432/agentdb",
+)
 
 # Cargando el model de emdeddings de OpenAI
 # Nos permite convertir texto en vectores numéricos
@@ -18,7 +24,7 @@ embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
 vector_store = PGVector(
     embeddings=embeddings,
     collection_name="codigos_de_guatemala",
-    connection="postgresql+psycopg://postgres:postgres@localhost:5432/agentdb",
+    connection=DATABASE_URL,
 )
 
 @tool(response_format="content_and_artifact")
@@ -50,3 +56,15 @@ system_prompt = (
 
 # Creando el agente, pasando el modelo, las herramientas y el sistema de instrucciones
 agent = create_agent(model, tools, system_prompt=system_prompt)
+
+def main() -> None:
+    query = input("Ingresa tu consulta: ")
+    for step in agent.stream(
+        {"messages": [{"role": "user", "content": query}]},
+        stream_mode="values",
+    ):
+        step["messages"][-1].pretty_print()
+
+
+if __name__ == "__main__":
+    main()

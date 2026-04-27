@@ -1,3 +1,5 @@
+import os
+
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
@@ -7,6 +9,11 @@ from dotenv import load_dotenv
 
 # load environment variables from .env file
 load_dotenv()
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg://postgres:postgres@localhost:5432/agentdb",
+)
 
 file_path = "./docs/codigo-civil.pdf"
 
@@ -28,7 +35,7 @@ embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
 vector_store = PGVector(
     embeddings=embeddings,
     collection_name="codigos_de_guatemala",
-    connection="postgresql+psycopg://postgres:postgres@localhost:5432/agentdb",
+    connection=DATABASE_URL,
 )
 
 # Store documents in the vector store   

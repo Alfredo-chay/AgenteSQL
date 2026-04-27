@@ -1,3 +1,6 @@
+import os
+from pathlib import Path
+
 from langchain_openai import OpenAIEmbeddings
 from langchain_postgres import PGVector
 from langchain.agents import create_agent
@@ -9,16 +12,21 @@ from dotenv import load_dotenv
 # load environment variables from .env file
 load_dotenv()
 
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg://postgres:postgres@localhost:5432/agentdb",
+)
+
 embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
 vector_store = PGVector(
     embeddings=embeddings,
     collection_name="codigos_de_guatemala",
-    connection="postgresql+psycopg://postgres:postgres@localhost:5432/agentdb",
+    connection=DATABASE_URL,
 )
 
 sources = {
-    "./docs/codigo-de-trabajo.pdf": "Codigo de Trabajo",
-    "./docs/codigo-civil.pdf": "Codigo Civil"
+    "codigo-de-trabajo.pdf": "Codigo de Trabajo",
+    "codigo-civil.pdf": "Codigo Civil",
 }
 
 @dynamic_prompt
@@ -29,7 +37,12 @@ def prompt_with_context(request: ModelRequest) -> str:
     # retrieve the documents from the vector store
     retrieved_docs = vector_store.similarity_search(last_query)
 
-    docs_content = "\n\n".join(doc.page_content + " - Codigo: " + sources[doc.metadata["source"]] for doc in retrieved_docs)
+    docs_content = "\n\n".join(
+        doc.page_content
+        + " - Codigo: "
+        + sources.get(Path(doc.metadata.get("source", "")).name, "Fuente desconocida")
+        for doc in retrieved_docs
+    )
 
     # print("-------------------------------- CONTEXT --------------------------------")
     # print(docs_content)
@@ -53,9 +66,14 @@ def prompt_with_context(request: ModelRequest) -> str:
 model = init_chat_model("gpt-5.2")
 agent = create_agent(model, tools=[], middleware=[prompt_with_context])
 
-query = input("Ingresa tu consulta: ")
-for step in agent.stream(
-    {"messages": [{"role": "user", "content": query}]},
-    stream_mode="values",
-):
-    step["messages"][-1].pretty_print()
+def main() -> None:
+    query = input("Ingresa tu consulta: ")
+    for step in agent.stream(
+        {"messages": [{"role": "user", "content": query}]},
+        stream_mode="values",
+    ):
+        step["messages"][-1].pretty_print()
+
+
+if __name__ == "__main__":
+    main()

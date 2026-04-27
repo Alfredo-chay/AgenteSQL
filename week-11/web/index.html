@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SQL Agent Visual</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <main class="container">
+      <section class="panel hero">
+        <h1>SQL Agent Visual</h1>
+        <p>
+          Pregunta en lenguaje natural y recibe respuesta con texto, SQL, tabla y
+          grafica cuando aplique.
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>Conexion</h2>
+        <div class="grid two">
+          <label>
+            Motor
+            <select id="dbType">
+              <option value="sqlite">SQLite</option>
+              <option value="postgresql">PostgreSQL</option>
+            </select>
+          </label>
+          <label id="sqliteWrap">
+            SQLite path
+            <input id="sqlitePath" value="Chinook.db" />
+          </label>
+          <label id="postgresWrap" class="hidden span2">
+            PostgreSQL URL
+            <input
+              id="postgresUrl"
+              placeholder="postgresql+psycopg://postgres:postgres@localhost:5432/agentdb"
+            />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Pregunta</h2>
+        <form id="askForm">
+          <textarea
+            id="question"
+            rows="3"
+            placeholder="Ejemplo: Muestreme las ventas por mes"
+            required
+          ></textarea>
+          <button type="submit" id="submitBtn">Consultar</button>
+        </form>
+      </section>
+
+      <section class="panel hidden" id="feedbackPanel">
+        <h2>Estado</h2>
+        <p id="feedbackText"></p>
+      </section>
+
+      <section class="panel hidden" id="answerPanel">
+        <h2>Respuesta del agente</h2>
+        <p id="answerText"></p>
+      </section>
+
+      <section class="panel hidden" id="sqlPanel">
+        <h2>SQL generado</h2>
+        <pre id="sqlText"></pre>
+      </section>
+
+      <section class="panel hidden" id="tablePanel">
+        <h2>Resultados tabulares</h2>
+        <div class="table-wrap">
+          <table id="resultTable"></table>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="chartPanel">
+        <h2 id="chartTitle">Grafica</h2>
+        <div class="chart-wrap">
+          <canvas id="resultChart"></canvas>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="tracePanel">
+        <h2>Trazabilidad basica</h2>
+        <ul id="traceList"></ul>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

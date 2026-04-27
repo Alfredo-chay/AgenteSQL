@@ -1,14 +1,19 @@
 [project]
-name = "week-8"
+name = "week-11-sql-agent"
 version = "0.1.0"
-description = "Add your description here"
+description = "SQL Agent web app with table and chart-ready responses"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.116.1",
     "langchain-community>=0.4.1",
     "langchain-openai>=1.1.12",
     "langchain-postgres>=0.0.17",
     "langchain[openai]>=1.2.15",
     "langgraph-cli[inmem]>=0.4.21",
+    "psycopg[binary]>=3.2.12",
     "pypdf>=6.9.2",
+    "python-dotenv>=1.1.1",
+    "sqlalchemy>=2.0.44",
+    "uvicorn[standard]>=0.35.0",
 ]
